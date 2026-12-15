@@ -1,0 +1,112 @@
+```markdown
+# Enterprise Finance Documentation Reference
+
+* **Diátaxis Quadrant:** Reference (Information-Oriented)
+* **Domain:** Enterprise ERP Finance & Accounting
+* **Author:** Raghul Balaaji A B
+
+---
+
+## Scope & Conceptual Boundaries
+
+This reference provides standardized definitions, acronyms, core record fields, and module relationships for enterprise finance workflows.
+
+* **General Accounting & ERP Concepts:** Standard accounting principles (such as accrual accounting, subledger-to-ledger posting, and three-way matching) apply across enterprise finance systems regardless of software vendor.
+* **Product-Specific Functionality:** Specific module names, status labels, and functional workflows in this document reference conceptual enterprise ERP patterns and **Oracle Fusion Cloud Applications ERP** functional terminology where noted. Exact screen layouts, configuration menus, and release-specific behaviors vary by vendor version and implementation.
+
+> **Related Documentation:**
+> * For conceptual context on end-to-end purchasing and settlement, see **Understanding the Procure-to-Pay (P2P) Process** *(Explanation)*.
+> * For step-by-step invoice verification instructions, see **Accounts Payable Invoice Validation – User Guide** *(How-to Guide)*.
+> * For diagnosing workflow holds and variances, see **Common Enterprise Finance Workflow Exceptions** *(Troubleshooting)*.
+
+---
+
+## Core Acronyms
+
+| Acronym | Full Term | Domain Context |
+| :--- | :--- | :--- |
+| **AP** | Accounts Payable | Subledger managing supplier invoices, holds, and outgoing payments. |
+| **AR** | Accounts Receivable | Subledger managing customer billing, receipts, and collections. |
+| **COGS** | Cost of Goods Sold | Direct costs attributable to goods sold during an accounting period. |
+| **FA** | Fixed Assets | Subledger tracking long-term capital assets, depreciation, and retirements. |
+| **GL** | General Ledger | Central financial record housing chart of accounts, journal entries, and trial balances. |
+| **GRN** | Goods Receipt Note | Confirmation record that ordered goods or services were received. |
+| **IFRS** | International Financial Reporting Standards | Global accounting standards framework issued by the IASB. |
+| **PO** | Purchase Order | Authorized commercial commitment issued to a supplier. |
+| **PR** | Purchase Requisition | Internal request to procure goods or services. |
+| **R2R** | Record-to-Report | End-to-end accounting process covering journal entry, reconciliation, and financial reporting. |
+| **SoD** | Segregation of Duties | Internal control dividing incompatible authorizations across distinct roles or users. |
+| **US GAAP** | United States Generally Accepted Accounting Principles | Accounting standards framework established in the United States. |
+
+---
+
+## Glossary of Enterprise Finance Terms
+
+| Term | Definition | Primary Domain |
+| :--- | :--- | :--- |
+| **Accrual Accounting** | Recognizing revenues when earned and expenses when incurred, independent of cash receipt or disbursement timing. | General Accounting / R2R |
+| **Chart of Accounts (CoA)** | Hierarchical list of account codes and segments used to classify financial transactions in the General Ledger. | General Ledger |
+| **Cost Center** | Organizational segment used to track expenses and accountability for a specific department, function, or unit. | Management / GL Accounting |
+| **Credit Memo** | Accounting document reducing the amount owed to a supplier (in AP) or owed by a customer (in AR). | Accounts Payable / Receivable |
+| **Depreciation** | Systematic allocation of a depreciable tangible asset's cost over its estimated useful life. | Fixed Assets |
+| **Encumbrance** | Budgetary reservation of funds for committed requisitions or purchase orders before actual expenditure occurs. | Budgetary Control / P2P |
+| **Invoice Hold** | System or user restriction preventing an invoice from being paid or accounted until a condition is cleared. | Accounts Payable |
+| **Journal Entry** | Accounting record containing balanced debit and credit lines posted to General Ledger accounts. | General Ledger / R2R |
+| **Period Close** | Month-end or year-end sequence of subledger cutoffs, reconciliations, adjustments, and ledger closing. | Record-to-Report |
+| **Subledger** | Detailed transaction ledger (such as AP, AR, or FA) that summarizes activity into GL control accounts. | ERP Architecture |
+| **Three-Way Match** | Verification control comparing Purchase Order, Goods Receipt Note, and Supplier Invoice quantities and prices. | Procure-to-Pay / AP |
+| **Trial Balance** | Report listing all General Ledger accounts and their debit or credit balances at a point in time. | General Ledger / R2R |
+
+---
+
+## Key Record & Field Descriptions
+
+### Accounts Payable Invoice Header Fields
+
+| Field Name | Data Type / Format | Description | Validation / Control Notes |
+| :--- | :--- | :--- | :--- |
+| **Business Unit / Legal Entity** | Alphanumeric / Code | Operating entity or legal corporation responsible for the liability. | Must align with authorized entity and tax registration rules. |
+| **Supplier Name & Site** | Alphanumeric / Reference | Vendor identity and specific remit-to/purchasing location. | Must match an active, approved supplier profile; bank/tax changes require governance review. |
+| **Invoice Number** | Alphanumeric String | Unique identifier assigned by the supplier on the invoice document. | Checked against duplicate invoice rules for the same supplier. |
+| **Invoice Date** | Date (`YYYY-MM-DD`) | Date the invoice was issued by the supplier. | Used for terms baseline calculation and audit traceability. |
+| **Accounting / GL Date** | Date (`YYYY-MM-DD`) | Date governing which accounting period receives the financial posting. | Must fall within an open (or policy-permitted) accounting period. |
+| **Invoice Currency** | ISO Currency Code (e.g., `INR`, `USD`) | Currency in which the invoice is billed. | Non-base currencies require a valid conversion rate to ledger currency. |
+| **Gross / Total Amount** | Decimal / Currency | Total invoice amount including applicable taxes and charges. | Must reconcile with line amounts and tax totals. |
+| **Payment Terms** | Code / Rule (e.g., `Net 30`) | Agreed credit period and due-date calculation rule. | Determines scheduled payment eligibility date. |
+
+### Purchase Order & Receipt Matching Fields
+
+| Field Name | Description | Role in Matching |
+| :--- | :--- | :--- |
+| **PO Number & Line** | Unique identifier for the approved purchase order and specific item/service line. | Links supplier billing back to authorized procurement demand. |
+| **Ordered Quantity** | Quantity approved on the Purchase Order. | Baseline upper limit for quantity matching against receipts and invoices. |
+| **Unit Price** | Agreed price per unit of measure on the Purchase Order. | Baseline benchmark for price variance checks. |
+| **Received Quantity** | Quantity confirmed via Goods Receipt Note (GRN). | Confirms physical delivery for three-way matching. |
+| **Match Tolerance** | Allowed variance threshold (percentage or amount) between PO, receipt, and invoice. | Determines whether minor variances pass automatically or trigger a hold. |
+
+---
+
+## Relationships Between Finance Processes
+
+Enterprise finance processes form an interconnected data chain rather than standalone silos:
+
+```text
+[Procure-to-Pay (P2P)]
+  ├── Creates liabilities & receipt accruals ──► [Accounts Payable (AP)]
+  ├── Capitalizes qualifying assets ───────────► [Fixed Assets (FA)]
+  └── Posts subledger entries ────────────────► [General Ledger (GL)] ◄── [Order-to-Cash (O2C) / AR]
+                                                     │
+                                                     ▼
+                                           [Record-to-Report (R2R)]
+                                           (Reconciliations & Close)
+
+```
+
+* **P2P to Accounts Payable (AP):** Approved Purchase Orders and Goods Receipt Notes provide the baseline against which supplier invoices are matched, validated, and scheduled for payment.
+* **P2P / AP to Fixed Assets (FA):** Capitalizable expenditures (such as qualifying machinery, equipment, or software assets per accounting policy) move from procurement/AP into Fixed Assets for asset creation and periodic depreciation.
+* **Subledgers (AP, AR, FA) to General Ledger (GL):** Subledgers record high-volume operational transactions and transfer summarized or detailed journal entries to the GL. GL control accounts should reconcile to subledger balances at period close.
+* **GL to Record-to-Report (R2R):** R2R consolidates GL activity, verifies intercompany and subledger reconciliations, posts period-end accruals/adjustments, and produces financial statements.
+
+```
+
+```
